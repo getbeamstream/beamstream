@@ -1,4 +1,5 @@
-# Builds and tests every push and pull request on macOS: no warnings allowed, every test passing.
+# Builds and tests every push and pull request: on macOS, no warnings allowed and every test passing;
+# on Linux, the tests of the logic, on runners that are almost always free.
 name: CI
 
 on:
@@ -20,5 +21,18 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build
         run: cargo build --locked
+      - name: Test
+        run: cargo test --locked
+
+  test-linux:
+    name: test (linux)
+    runs-on: ubuntu-latest
+    env:
+      # Code that only macOS calls is compiled out here, so leaving it unused is not an error on Linux.
+      RUSTFLAGS: -D warnings -A unused
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
       - name: Test
         run: cargo test --locked
