@@ -5,7 +5,7 @@ use crate::text::one_line;
 use crate::ui::chrome::Shortcut;
 use crate::ui::theme::{self, TEXT};
 use crate::ui::widgets::{self, Icon, ListState};
-use eframe::egui::{self, pos2, vec2, Align, Color32, FontId, Layout, Rect, RichText, UiBuilder};
+use eframe::egui::{self, pos2, vec2, Align, Color32, FontId, Layout, Rect, UiBuilder};
 
 pub const HINT: &str = "Search snippets...";
 pub const ICON: Icon = Icon::Glyph(Color32::from_rgb(230, 160, 60), "¶");
@@ -46,7 +46,7 @@ pub fn draw(ui: &mut egui::Ui, list: &mut ListState, items: &[Snippet], filterin
     if let Some(s) = items.get(list.selected) {
         let mut text_ui = ui.new_child(UiBuilder::new().max_rect(text_rect).layout(Layout::top_down(Align::Min)));
         egui::ScrollArea::vertical().id_salt(("snippet", list.selected)).auto_shrink([false, false]).show(&mut text_ui, |ui| {
-            ui.add(egui::Label::new(RichText::new(&s.text).font(FontId::monospace(12.5)).color(TEXT)).wrap());
+            widgets::text(ui, &s.text, FontId::monospace(12.5), TEXT);
         });
     }
     clicked

@@ -9,6 +9,11 @@ behavior. Releases: https://github.com/getbeamstream/beamstream/releases
 - Restart Beamstream: quits and opens the app again, to reload the extensions and the store's
   catalog at once.
 
+### Fixed
+- Right-to-left text (Arabic, Hebrew and other RTL scripts) is joined and drawn in reading order
+  in rows, the clipboard and snippet panels and AI answers, with punctuation and numbers in place.
+  The search field still follows egui's left-to-right input while typing.
+
 ## 0.1.2 — 2026-12-18
 
 ### Added

@@ -197,7 +197,7 @@ src/
 ├── ui/            shared display pieces: theme, list widgets, header and footer
 ├── platform/      macOS glue: pasteboard, Accessibility, hotkeys, menu bar icon, login item, keychain, system actions, windows
 ├── storage.rs     JSON files in Application Support
-└── text.rs        search matching and one-line previews
+└── text.rs        search matching, one-line previews and right-to-left display
 extensions/        community extensions, one folder each
 docs/              the extension format, the roadmap, images
 ```

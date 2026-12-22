@@ -1,6 +1,7 @@
 //! List building blocks shared by every view: section titles, rows and empty states.
 
 use super::theme::{HOVERED, ROW_H, SELECTED, SUBTEXT, TEXT};
+use crate::text;
 use eframe::egui::{self, pos2, vec2, Align2, Color32, CornerRadius, FontId, Rect, Sense};
 
 #[derive(Clone, Copy)]
@@ -45,10 +46,11 @@ impl ListState {
 
 pub fn section(ui: &mut egui::Ui, title: &str) {
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::hover());
+    let title = text::display(title);
     ui.painter().text(
         pos2(rect.min.x + 16.0, rect.max.y - 8.0),
         Align2::LEFT_BOTTOM,
-        title,
+        title.as_ref(),
         FontId::proportional(12.0),
         SUBTEXT,
     );
@@ -78,6 +80,7 @@ pub fn row(
     let icon_rect = Rect::from_center_size(icon_center, vec2(20.0, 20.0));
     paint_icon(p, icon_rect, icon);
 
+    let accessory = text::display(accessory);
     let accessory_w = if accessory.is_empty() {
         0.0
     } else {
@@ -89,10 +92,12 @@ pub fn row(
     let text_x = icon_rect.max.x + 12.0;
     let clip = Rect::from_min_max(pos2(text_x, inner.min.y), pos2(inner.max.x - accessory_w, inner.max.y));
     let cp = p.with_clip_rect(clip);
+    let title = text::display(title);
     let tg = cp.layout_no_wrap(title.to_string(), FontId::proportional(14.0), TEXT);
     let tw = tg.size().x;
     cp.galley(pos2(text_x, inner.center().y - tg.size().y / 2.0), tg, TEXT);
     if !subtitle.is_empty() {
+        let subtitle = text::display(subtitle);
         let sg = cp.layout_no_wrap(subtitle.to_string(), FontId::proportional(13.0), SUBTEXT);
         cp.galley(pos2(text_x + tw + 10.0, inner.center().y - sg.size().y / 2.0), sg, SUBTEXT);
     }
@@ -123,7 +128,52 @@ pub fn paint_icon(p: &egui::Painter, rect: Rect, icon: Icon) {
 }
 
 /// A centered message when a list has nothing to show.
-pub fn empty(ui: &mut egui::Ui, text: &str) {
+pub fn empty(ui: &mut egui::Ui, message: &str) {
     let rect = ui.max_rect();
-    ui.painter().text(rect.center(), Align2::CENTER_CENTER, text, FontId::proportional(14.0), SUBTEXT);
+    let message = text::display(message);
+    ui.painter().text(rect.center(), Align2::CENTER_CENTER, message.as_ref(), FontId::proportional(14.0), SUBTEXT);
+}
+
+/// A wrapped block of read-only text. Left-to-right text is a plain `Label`. Text with
+/// right-to-left scripts is first laid out logically for its line breaks, then every row is
+/// shaped and reordered for display (`text::display_line`); a right-to-left paragraph is
+/// aligned to the right edge, as it would be in a native app.
+pub fn text(ui: &mut egui::Ui, text: &str, font: FontId, color: Color32) -> egui::Response {
+    if !text::has_rtl(text) {
+        return ui.add(egui::Label::new(egui::RichText::new(text).font(font).color(color)).wrap());
+    }
+    let width = ui.available_width();
+    let job = egui::text::LayoutJob::simple(text.to_owned(), font.clone(), color, width);
+    let galley = ui.fonts(|fonts| fonts.layout_job(job));
+    let (rect, response) = ui.allocate_exact_size(vec2(width, galley.size().y), Sense::hover());
+    let painter = ui.painter_at(rect);
+    let mut first = 0;
+    while first < galley.rows.len() {
+        // A paragraph is the rows up to (and including) the one that ends with a newline.
+        let mut end = first;
+        let mut logical = String::new();
+        loop {
+            for glyph in &galley.rows[end].glyphs {
+                logical.push(glyph.chr);
+            }
+            let ends = galley.rows[end].ends_with_newline;
+            end += 1;
+            if ends || end == galley.rows.len() {
+                break;
+            }
+        }
+        let rtl = text::paragraph_rtl(&logical);
+        for row in &galley.rows[first..end] {
+            let logical: String = row.glyphs.iter().map(|g| g.chr).collect();
+            let shown = text::display_line(&logical, rtl);
+            if shown.trim().is_empty() {
+                continue;
+            }
+            let g = painter.layout_no_wrap(shown, font.clone(), color);
+            let x = if rtl { rect.max.x - g.size().x } else { rect.min.x };
+            painter.galley(pos2(x, rect.min.y + row.pos.y), g, color);
+        }
+        first = end;
+    }
+    response
 }
