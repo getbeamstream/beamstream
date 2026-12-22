@@ -8,7 +8,7 @@ with a global hotkey: apps, files, clipboard history, snippets, window layouts, 
 conversions, emoji, AI and more, all from one search field.
 
 **[Website](https://getbeamstream.github.io)** · **[Download the latest release](https://github.com/getbeamstream/beamstream/releases/latest)**
-(signed and notarized, Apple Silicon and Intel, macOS 13 or later).
+(signed and notarized, Apple Silicon and Intel, macOS 13 or later) · **[Discord](https://discord.gg/uj86tUC6Dz)**
 
 ![Beamstream converting currencies, finding emoji, asking AI, then showing the clipboard history and an extension](docs/images/demo.gif)
 
@@ -263,6 +263,8 @@ Share an extension, fix a bug or add a feature: [CONTRIBUTING.md](CONTRIBUTING.m
 [docs/ROADMAP.md](docs/ROADMAP.md) lists what comes next. [CLAUDE.md](CLAUDE.md) describes the code's
 rules for Claude Code and other contributors. Changes are in [CHANGELOG.md](CHANGELOG.md); security
 reports go through [SECURITY.md](SECURITY.md).
+
+Questions, ideas, or an extension to show: come and talk on [Discord](https://discord.gg/uj86tUC6Dz).
 
 ## License
 
