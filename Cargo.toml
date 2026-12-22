@@ -32,3 +32,7 @@ winit = { version = "0.30", default-features = false }
 tray-icon = "0.28"
 objc2-service-management = { version = "0.3", features = ["SMAppService"] }
 security-framework = "3"
+
+# Linux only builds for CI, to test the logic on a runner that is always free: winit needs a window system there.
+[target.'cfg(target_os = "linux")'.dependencies]
+eframe = { version = "0.32", default-features = false, features = ["x11"] }

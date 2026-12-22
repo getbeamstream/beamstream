@@ -216,6 +216,8 @@ mod tests {
         assert_eq!(s.awake_until(), None);
     }
 
+    // Keeping awake runs caffeinate, which only macOS has.
+    #[cfg(target_os = "macos")]
     #[test]
     fn keep_awake_replaces_the_running_one() {
         let s = shared();
