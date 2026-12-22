@@ -3,6 +3,13 @@
 Versions follow [semantic versioning](https://semver.org); while below 1.0, a minor version may change
 behavior. Releases: https://github.com/getbeamstream/beamstream/releases
 
+## Unreleased
+
+### Fixed
+- Right-to-left text (Arabic, Hebrew and other RTL scripts) is joined and drawn in reading order
+  in rows, the clipboard and snippet panels and AI answers, with punctuation and numbers in place.
+  The search field still follows egui's left-to-right input while typing.
+
 ## 0.1.2 — 2026-12-18
 
 ### Added

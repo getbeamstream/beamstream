@@ -70,7 +70,14 @@ pub fn footer(ui: &mut egui::Ui, rect: Rect, status: &Status, shortcuts: &[Short
     };
     let logo = Rect::from_center_size(pos2(rect.min.x + 24.0, rect.center().y), vec2(16.0, 16.0));
     p.rect_filled(logo, CornerRadius::same(4), ACCENT);
-    p.text(pos2(logo.max.x + 10.0, rect.center().y), Align2::LEFT_CENTER, text, FontId::proportional(12.5), color);
+    let text = crate::text::display(text);
+    p.text(
+        pos2(logo.max.x + 10.0, rect.center().y),
+        Align2::LEFT_CENTER,
+        text.as_ref(),
+        FontId::proportional(12.5),
+        color,
+    );
 
     let mut x = rect.max.x - 16.0;
     for (k, (label, keys)) in shortcuts.iter().enumerate().rev() {
@@ -81,7 +88,8 @@ pub fn footer(ui: &mut egui::Ui, rect: Rect, status: &Status, shortcuts: &[Short
         p.galley(pos2(key_rect.min.x + 5.0, rect.center().y - kg.size().y / 2.0), kg, SUBTEXT);
         x = key_rect.min.x - 6.0;
         let color: Color32 = if k == 0 { TEXT } else { SUBTEXT };
-        let lg = p.layout_no_wrap(label.clone(), FontId::proportional(12.5), color);
+        let label = crate::text::display(label);
+        let lg = p.layout_no_wrap(label.to_string(), FontId::proportional(12.5), color);
         x -= lg.size().x;
         p.galley(pos2(x, rect.center().y - lg.size().y / 2.0), lg, color);
         x -= 14.0;

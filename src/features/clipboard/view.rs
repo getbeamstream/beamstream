@@ -5,7 +5,7 @@ use crate::text::one_line;
 use crate::ui::chrome::Shortcut;
 use crate::ui::theme::{self, ACCENT, FAINT_RULE, SUBTEXT, TEXT};
 use crate::ui::widgets::{self, Icon, ListState};
-use eframe::egui::{self, pos2, vec2, Align, Align2, Color32, FontId, Layout, Rect, RichText, Stroke, UiBuilder};
+use eframe::egui::{self, pos2, vec2, Align, Align2, Color32, FontId, Layout, Rect, Stroke, UiBuilder};
 
 pub const HINT: &str = "Type to filter entries...";
 const PINNED_ICON: Icon = Icon::Glyph(ACCENT, "★");
@@ -55,7 +55,7 @@ fn draw_detail(ui: &mut egui::Ui, rect: Rect, e: &Entry) {
     let text_rect = Rect::from_min_max(rect.min + vec2(16.0, 12.0), pos2(rect.max.x - 16.0, rect.max.y - info_h));
     let mut text_ui = ui.new_child(UiBuilder::new().max_rect(text_rect).layout(Layout::top_down(Align::Min)));
     egui::ScrollArea::vertical().id_salt(("detail", e.id)).auto_shrink([false, false]).show(&mut text_ui, |ui| {
-        ui.add(egui::Label::new(RichText::new(&e.text).font(FontId::monospace(12.5)).color(TEXT)).wrap());
+        widgets::text(ui, &e.text, FontId::monospace(12.5), TEXT);
     });
     let info_top = rect.max.y - info_h;
     let p = ui.painter();
@@ -70,7 +70,8 @@ fn draw_detail(ui: &mut egui::Ui, rect: Rect, e: &Entry) {
     for (k, (label, value)) in rows.iter().enumerate() {
         let y = info_top + 40.0 + k as f32 * 26.0 + 13.0;
         p.text(pos2(rect.min.x + 16.0, y), Align2::LEFT_CENTER, *label, FontId::proportional(12.5), SUBTEXT);
-        p.text(pos2(rect.max.x - 16.0, y), Align2::RIGHT_CENTER, value, FontId::proportional(12.5), TEXT);
+        let value = crate::text::display(value);
+        p.text(pos2(rect.max.x - 16.0, y), Align2::RIGHT_CENTER, value.as_ref(), FontId::proportional(12.5), TEXT);
         if k + 1 < rows.len() {
             p.hline((rect.min.x + 16.0)..=(rect.max.x - 16.0), y + 13.0, Stroke::new(1.0_f32, FAINT_RULE));
         }

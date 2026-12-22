@@ -2,7 +2,7 @@
 //! root list. Answers get light formatting: headings, lists, bold and code.
 
 use super::{visible, Conversation, Model, Models, Provider, Role, State, Status, Task};
-use crate::text::one_line;
+use crate::text::{self, one_line};
 use crate::ui::chrome::Shortcut;
 use crate::ui::theme::{ACCENT, BUTTON, SUBTEXT, TEXT};
 use crate::ui::widgets::{self, Icon, ListState};
@@ -55,7 +55,7 @@ pub fn draw(ui: &mut egui::Ui, c: &Conversation, models: &Models, model: Option<
                 State::Waiting => thinking(ui),
                 State::Writing if c.messages.last().is_some_and(|m| visible(&m.text).1) => thinking(ui),
                 State::Failed(problem) => {
-                    ui.label(egui::RichText::new(problem).color(ACCENT).size(13.5));
+                    widgets::text(ui, problem, FontId::proportional(13.5), ACCENT);
                 }
                 _ => {}
             }
@@ -94,7 +94,7 @@ fn question(ui: &mut egui::Ui, text: &str, task: Option<Task>, width: f32) {
         }
         // A long selection is shortened: the answer is what matters.
         let shown = if task.is_some() && text.chars().count() > 600 { format!("{}…", text.chars().take(600).collect::<String>()) } else { text.to_string() };
-        ui.add(egui::Label::new(egui::RichText::new(shown).color(TEXT).size(14.0)).wrap());
+        widgets::text(ui, &shown, FontId::proportional(14.0), TEXT);
     });
 }
 
@@ -127,16 +127,22 @@ fn answer(ui: &mut egui::Ui, text: &str, width: f32) {
             ui.add_space(6.0);
         } else if let Some(heading) = trimmed.strip_prefix("### ").or(trimmed.strip_prefix("## ")).or(trimmed.strip_prefix("# ")) {
             ui.add_space(4.0);
-            ui.add(egui::Label::new(inline(heading, 16.0, BOLD, width)).wrap());
+            styled_line(ui, heading, 16.0, BOLD, width);
         } else if let Some(item) = trimmed.strip_prefix("- ").or(trimmed.strip_prefix("* ")) {
             let indent = (line.len() - trimmed.len()) as f32 * 4.0;
             ui.horizontal_top(|ui| {
                 ui.add_space(indent);
-                ui.label(egui::RichText::new("•").color(SUBTEXT).size(14.5));
-                ui.add(egui::Label::new(inline(item, 14.5, TEXT, width - indent - 16.0)).wrap());
+                if text::has_rtl(item) {
+                    // Right to left, the bullet belongs at the right, before the text.
+                    let item = format!("• {}", plain(item));
+                    widgets::text(ui, &item, FontId::proportional(14.5), TEXT);
+                } else {
+                    ui.label(egui::RichText::new("•").color(SUBTEXT).size(14.5));
+                    styled_line(ui, item, 14.5, TEXT, width - indent - 16.0);
+                }
             });
         } else {
-            ui.add(egui::Label::new(inline(trimmed, 14.5, TEXT, width)).wrap());
+            styled_line(ui, trimmed, 14.5, TEXT, width);
         }
     }
     // A code block still being written.
@@ -149,9 +155,24 @@ fn code_block(ui: &mut egui::Ui, code: &str, width: f32) {
     ui.add_space(2.0);
     egui::Frame::NONE.fill(CODE_BG).corner_radius(8).inner_margin(Margin::symmetric(12, 10)).show(ui, |ui| {
         ui.set_width(width - 24.0);
-        ui.add(egui::Label::new(egui::RichText::new(code.trim_end()).monospace().size(13.0).color(TEXT)).wrap());
+        widgets::text(ui, code.trim_end(), FontId::monospace(13.0), TEXT);
     });
     ui.add_space(2.0);
+}
+
+/// One markdown line of an answer. Right-to-left lines are drawn as plain shaped text: bold and
+/// code spans are laid out as separate pieces, which would scramble their bidi order.
+fn styled_line(ui: &mut egui::Ui, text: &str, size: f32, color: Color32, width: f32) {
+    if text::has_rtl(text) {
+        widgets::text(ui, &plain(text), FontId::proportional(size), color);
+    } else {
+        ui.add(egui::Label::new(inline(text, size, color, width)).wrap());
+    }
+}
+
+/// Markdown markers removed from a right-to-left line.
+fn plain(text: &str) -> String {
+    text.replace("**", "").replace('`', "")
 }
 
 /// A line with **bold** and `code` spans.
