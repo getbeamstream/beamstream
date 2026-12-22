@@ -59,4 +59,4 @@ or call the OS. `src/app/` ties the features together (state, keyboard, side eff
 ## Reporting a bug
 
 Open an issue with your macOS version, what you typed or pressed, what you expected and what
-happened. A screenshot helps.
+happened. A screenshot helps. For a question rather than a bug, ask on [Discord](https://discord.gg/uj86tUC6Dz).
