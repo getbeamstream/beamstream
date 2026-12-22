@@ -1,5 +1,6 @@
-# Builds and tests every push and pull request: on macOS, no warnings allowed and every test passing;
-# on Linux, the tests of the logic, on runners that are almost always free.
+# Tests every push to main and every pull request on Linux, where GitHub always has a runner free
+# (its macOS runners often never start). Code that needs macOS is compiled out there, so build on a
+# Mac before a release: scripts/bundle.sh.
 name: CI
 
 on:
@@ -12,20 +13,6 @@ permissions:
 
 jobs:
   test:
-    runs-on: macos-latest
-    env:
-      RUSTFLAGS: -D warnings
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - name: Build
-        run: cargo build --locked
-      - name: Test
-        run: cargo test --locked
-
-  test-linux:
-    name: test (linux)
     runs-on: ubuntu-latest
     env:
       # Code that only macOS calls is compiled out here, so leaving it unused is not an error on Linux.
