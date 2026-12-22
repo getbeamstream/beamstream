@@ -30,6 +30,7 @@ fn icon(c: Command) -> Icon {
         Command::HotkeySetup => Icon::Glyph(Color32::from_rgb(170, 110, 255), "K"),
         Command::Accessibility => Icon::Glyph(Color32::from_rgb(255, 176, 50), "!"),
         Command::Settings => preferences::view::ICON,
+        Command::Restart => Icon::Glyph(Color32::from_rgb(90, 90, 96), "R"),
         Command::Quit => Icon::Glyph(Color32::from_rgb(90, 90, 96), "Q"),
     }
 }

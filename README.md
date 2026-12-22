@@ -102,7 +102,9 @@ JSON; ↩ and ⌘↩ open, copy, paste or run what the extension says.
 **Extension Store**: type `store` in Beamstream to browse the extensions listed in
 [getbeamstream/extensions](https://github.com/getbeamstream/extensions). ↩ installs one (↩ again
 updates it), ⌃X moves it to the Trash, ⌘↩ shows its code on GitHub. Every extension there is
-reviewed before it is listed; to add yours, open a pull request on that repository.
+reviewed before it is listed; to add yours, open a pull request on that repository. The catalog is
+read again every 10 minutes; **Restart Beamstream** (type `restart`) quits and opens the app again to
+read it, and the extensions folder, at once.
 
 - [docs/extensions.md](docs/extensions.md): how to write one, in a few minutes.
 - [extensions/](extensions): the examples (World Clock, UUID Generator, Hello World), also in the store.

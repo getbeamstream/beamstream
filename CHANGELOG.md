@@ -3,6 +3,12 @@
 Versions follow [semantic versioning](https://semver.org); while below 1.0, a minor version may change
 behavior. Releases: https://github.com/getbeamstream/beamstream/releases
 
+## Unreleased
+
+### Added
+- Restart Beamstream: quits and opens the app again, to reload the extensions and the store's
+  catalog at once.
+
 ## 0.1.2 — 2026-12-18
 
 ### Added

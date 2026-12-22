@@ -37,6 +37,7 @@ pub enum Command {
     HotkeySetup,
     Accessibility,
     Settings,
+    Restart,
     Quit,
 }
 
@@ -57,6 +58,7 @@ impl Command {
             Command::HotkeySetup => "Use ⌘ Space for Beamstream",
             Command::Accessibility => "Allow Accessibility Access",
             Command::Settings => "Beamstream Settings",
+            Command::Restart => "Restart Beamstream",
             Command::Quit => "Quit Beamstream",
         }
     }
@@ -77,6 +79,7 @@ impl Command {
             Command::HotkeySetup => "Turn off Spotlight's shortcut",
             Command::Accessibility => "Needed to paste and read selected text",
             Command::Settings => "Hotkey, launch at login, search keywords",
+            Command::Restart => "Quit and open again, to reload extensions and the store",
             Command::Quit => "Stop running in the background",
         }
     }
@@ -98,6 +101,7 @@ impl Command {
             Command::HotkeySetup => "hotkey shortcut spotlight cmd space raccourci",
             Command::Accessibility => "accessibility permission",
             Command::Settings => "settings preferences hotkey shortcut login startup web search keywords reglages raccourci demarrage",
+            Command::Restart => "restart relaunch reload redemarrer relancer recharger",
             Command::Quit => "quit exit quitter",
         }
     }
@@ -173,7 +177,7 @@ pub fn items(query: &str, ask_accessibility: bool, sources: Sources) -> Vec<Root
     if ask_accessibility {
         commands.insert(9, Command::Accessibility);
     }
-    commands.extend([Command::Settings, Command::Welcome, Command::Quit]);
+    commands.extend([Command::Settings, Command::Welcome, Command::Restart, Command::Quit]);
 
     let q = query.trim();
     let mut items = Vec::new();
@@ -273,11 +277,13 @@ mod tests {
     #[test]
     fn root_items_for_query() {
         let none = Catalog::with_apps(Vec::new());
-        assert_eq!(search("", false, &none).len(), 14);
+        assert_eq!(search("", false, &none).len(), 15);
         assert_eq!(search("", true, &none)[9], RootItem::Command(Command::Accessibility));
         assert_eq!(results("2+2", &none), [RootItem::Calc]);
         assert_eq!(results("snake", &none), [RootItem::Case(Case::Snake)]);
         assert_eq!(results("quitter", &none), [RootItem::Command(Command::Quit)]);
+        assert_eq!(results("restart", &none), [RootItem::Command(Command::Restart)]);
+        assert_eq!(results("relancer", &none), [RootItem::Command(Command::Restart)]);
         assert_eq!(results("verrouiller", &none), [RootItem::System(Action::LockScreen)]);
         assert!(matches!(results("10 km", &none)[..], [RootItem::Convert(_)]));
         assert_eq!(results("centrer", &none), [RootItem::Window(windows::Action::Center)]);
@@ -359,10 +365,15 @@ mod tests {
     fn apps_come_before_commands() {
         let quicktime = App { name: "QuickTime Player".into(), file_name: "QuickTime Player".into(), path: "/q.app".into() };
         let apps = Catalog::with_apps(vec![quicktime.clone()]);
-        assert_eq!(search("", false, &apps).len(), 14);
+        assert_eq!(search("", false, &apps).len(), 15);
         assert_eq!(
             results("qui", &apps),
-            [RootItem::App(quicktime), RootItem::Command(Command::Processes), RootItem::Command(Command::Quit)]
+            [
+                RootItem::App(quicktime),
+                RootItem::Command(Command::Processes),
+                RootItem::Command(Command::Restart),
+                RootItem::Command(Command::Quit)
+            ]
         );
     }
 }

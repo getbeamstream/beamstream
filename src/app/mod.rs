@@ -482,6 +482,14 @@ impl App {
                 }
                 self.say("Turn on Beamstream in Privacy & Security › Accessibility");
             }
+            Command::Restart => {
+                #[cfg(target_os = "macos")]
+                if let Err(e) = crate::platform::relaunch::after_exit() {
+                    self.say(e);
+                    return;
+                }
+                std::process::exit(0);
+            }
             Command::Quit => std::process::exit(0),
         }
     }
